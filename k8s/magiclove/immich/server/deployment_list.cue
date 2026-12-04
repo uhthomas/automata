@@ -75,7 +75,7 @@ import (
 				containers: [{
 					name: "server"
 					// image: "ghcr.io/immich-app/immich-server:v\(#Version)"
-					image: "ghcr.io/immich-app/immich-server:main@sha256:3ed2831bd7f5bb78fa82541985ddedcbe2cffdfc3a58e340fe735c7e370f242d"
+					image: "ghcr.io/immich-app/immich-server:main@sha256:da5d0f91d0aece2c771e16d1a1a02b5aa9a16b20b18f1a35a1ca78a116384bcc"
 					ports: [{
 						name:          "http"
 						containerPort: 2283
