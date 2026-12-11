@@ -53,7 +53,7 @@ jobs:
           version: v0.16.1
 
       - name: Set up Flux
-        uses: fluxcd/flux2/action@v2.9.3
+        uses: fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
         with:
           version: 2.9.3
 
