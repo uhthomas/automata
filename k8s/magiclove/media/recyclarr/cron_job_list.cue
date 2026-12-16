@@ -40,7 +40,7 @@ import (
 			initContainers: [{
 				let initConfigPath = "/config-init/recyclarr.yml"
 				name:  "copy-config"
-				image: "alpine:3.17.2@sha256:e2e16842c9b54d985bf1ef9242a313f36b856181f188de21313820e177002501"
+				image: "alpine:3.25.1@sha256:4982316723c1242097cdb63f1362899011d8f95168da8a619a774453b7d9e1c1"
 				command: ["cp"]
 				args: [initConfigPath, configPath]
 				volumeMounts: [{
