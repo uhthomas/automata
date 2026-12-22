@@ -16,8 +16,8 @@ import (
 
 _image: tools.#Image & {
 	name:   "ghcr.io/headlamp-k8s/headlamp"
-	tag:    "v0.43.0"
-	digest: "sha256:5d03caa26df7a715079405df2949907160518750b9b62b6bf4de8d1a6142c541"
+	tag:    "v0.47.0"
+	digest: "sha256:184b32c5df4ee137cd250dc9a8a70749bc4849b772f2842a56f44480500c43da"
 }
 
 _image: tag: "v\(#Version)"
