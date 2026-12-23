@@ -6,8 +6,10 @@ import (
 	"k8s.io/api/core/v1"
 )
 
-#Name:    "immich-machine-learning"
-#Version: "2.6.3"
+#Name: "immich-machine-learning"
+
+// renovate: datasource=github-releases depName=immich-app/immich extractVersion=^v(?<version>.*)$
+#Version: "4.0.1"
 
 #List: v1.#List & {
 	apiVersion: "v1"

@@ -30,14 +30,18 @@ import (
 				}]
 				containers: [{
 					name:  "machine-learning"
-					image: "ghcr.io/immich-app/immich-machine-learning:v1.131.3"
+					image: "ghcr.io/immich-app/immich-machine-learning:v\(#Version)"
 					ports: [{
 						name:          "http"
 						containerPort: 3003
 					}]
+					readinessProbe: httpGet: {
+						path: "/ping"
+						port: "http"
+					}
 					resources: limits: {
 						(v1.#ResourceCPU):    "1"
-						(v1.#ResourceMemory): "2Gi"
+						(v1.#ResourceMemory): "4Gi"
 					}
 					volumeMounts: [{
 						name:      "tmp"

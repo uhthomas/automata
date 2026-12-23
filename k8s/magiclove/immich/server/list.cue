@@ -6,8 +6,10 @@ import (
 	"k8s.io/api/core/v1"
 )
 
-#Name:    "immich-server"
-#Version: "2.6.3"
+#Name: "immich-server"
+
+// renovate: datasource=github-releases depName=immich-app/immich extractVersion=^v(?<version>.*)$
+#Version: "4.0.1"
 
 #SambaImage: "ghcr.io/uhthomas/uhthomas/samba:bd3b035dfed35f2749892201f002331525c0af67"
 

@@ -17,9 +17,9 @@ import (
 #ClusterList: items: [{
 	metadata: name: "immich-pg-db"
 	spec: {
-		imageName: "ghcr.io/tensorchord/cloudnative-pgvecto.rs:16.5-v0.3.0@sha256:be3f025d79aa1b747817f478e07e71be43236e14d00d8a9eb3914146245035ba"
+		imageName: "ghcr.io/tensorchord/cloudnative-vectorchord:16.15-1.1.1@sha256:f5a17fa05faf25e81304ee95e9f920d8ae077ac4a4ef0a1251e09c7197cbb236"
 		instances: 1
-		postgresql: shared_preload_libraries: ["vectors.so"]
+		postgresql: shared_preload_libraries: ["vchord.so"]
 		superuserSecret: name: "immich-pg-db-credentials"
 		enableSuperuserAccess: true
 		storage: {

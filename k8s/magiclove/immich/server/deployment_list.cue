@@ -28,6 +28,12 @@ import (
 					name: "external-library"
 					persistentVolumeClaim: claimName: "\(#Name)-external-library"
 				}, {
+					name: "cache"
+					emptyDir: {}
+				}, {
+					name: "tmp"
+					emptyDir: {}
+				}, {
 					name: "smb-config"
 					configMap: name: "\(#Name)-smb"
 				}, {
@@ -73,9 +79,8 @@ import (
 					}
 				}]
 				containers: [{
-					name: "server"
-					// image: "ghcr.io/immich-app/immich-server:v\(#Version)"
-					image: "ghcr.io/immich-app/immich-server:main@sha256:3ed2831bd7f5bb78fa82541985ddedcbe2cffdfc3a58e340fe735c7e370f242d"
+					name:  "server"
+					image: "ghcr.io/immich-app/immich-server:v\(#Version)"
 					ports: [{
 						name:          "http"
 						containerPort: 2283
@@ -105,12 +110,16 @@ import (
 						name:  "REDIS_HOSTNAME"
 						value: "valkey"
 					}, {
-						name:  "IMMICH_MACHINE_LEARNING_URL"
+						name:  "IMMICH_CONFIG_MACHINE_LEARNING_URLS"
 						value: "http://immich-machine-learning"
 					}, {
 						name:  "IMMICH_TELEMETRY_INCLUDE"
 						value: "all"
 					}]
+					readinessProbe: httpGet: {
+						path: "/api/server/ping"
+						port: "http"
+					}
 					resources: {
 						requests: (v1.#ResourceCPU):  "2"
 						limits: (v1.#ResourceMemory): "8Gi"
@@ -122,6 +131,12 @@ import (
 						name:      "external-library"
 						readOnly:  true
 						mountPath: "/external-library"
+					}, {
+						name:      "cache"
+						mountPath: "/cache"
+					}, {
+						name:      "tmp"
+						mountPath: "/tmp"
 					}]
 					imagePullPolicy: v1.#PullIfNotPresent
 					securityContext: {
