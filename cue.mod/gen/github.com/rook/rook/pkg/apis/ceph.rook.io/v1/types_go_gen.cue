@@ -30,7 +30,7 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +optional
 	// +nullable
-	status?: #ClusterStatus @go(Status)
+	status?: null | #ClusterStatus @go(Status,ClusterStatus)
 }
 
 // CephClusterHealthCheckSpec represent the healthcheck for Ceph daemons
@@ -38,7 +38,7 @@ import (
 	// DaemonHealth is the health check for a given daemon
 	// +optional
 	// +nullable
-	daemonHealth?: #DaemonHealthSpec @go(DaemonHealth)
+	daemonHealth?: null | #DaemonHealthSpec @go(DaemonHealth,DaemonHealthSpec)
 
 	// LivenessProbe allows changing the livenessProbe configuration for a given daemon
 	// +optional
@@ -47,6 +47,13 @@ import (
 	// StartupProbe allows changing the startupProbe configuration for a given daemon
 	// +optional
 	startupProbe?: {[string]: null | #ProbeSpec} @go(StartupProbe,map[KeyType]*ProbeSpec)
+
+	// MuteHealthWarning configures muting of Ceph health warnings.
+	// +optional
+	// +kubebuilder:validation:MinProperties=0
+	// +kubebuilder:validation:MaxProperties=10
+	// +kubebuilder:validation:XValidation:rule="self.all(k, k.matches('^[A-Z]+(_[A-Z]+)+$'))",message="keys must be valid Ceph health check codes"
+	muteHealthWarning?: {[string]: #MuteHealthWarningSpec} @go(MuteHealthWarning,map[string]MuteHealthWarningSpec)
 }
 
 // DaemonHealthSpec is a daemon health check
@@ -54,17 +61,25 @@ import (
 	// Status represents the health check settings for the Ceph health
 	// +optional
 	// +nullable
-	status?: #HealthCheckSpec @go(Status)
+	status?: null | #HealthCheckSpec @go(Status,HealthCheckSpec)
 
 	// Monitor represents the health check settings for the Ceph monitor
 	// +optional
 	// +nullable
-	mon?: #HealthCheckSpec @go(Monitor)
+	mon?: null | #HealthCheckSpec @go(Monitor,HealthCheckSpec)
 
 	// ObjectStorageDaemon represents the health check settings for the Ceph OSDs
 	// +optional
 	// +nullable
-	osd?: #HealthCheckSpec @go(ObjectStorageDaemon)
+	osd?: null | #HealthCheckSpec @go(ObjectStorageDaemon,HealthCheckSpec)
+}
+
+// MuteHealthWarningSpec configures muting of a Ceph health warning.
+#MuteHealthWarningSpec: {
+	// Policy controls whether to mute or unmute a Ceph health warning.
+	// +kubebuilder:validation:Enum=mute;unmute
+	// +required
+	policy: string @go(Policy)
 }
 
 // CephClusterList is a list of CephCluster
@@ -79,47 +94,47 @@ import (
 	// The version information that instructs Rook to orchestrate a particular version of Ceph.
 	// +optional
 	// +nullable
-	cephVersion?: #CephVersionSpec @go(CephVersion)
+	cephVersion?: null | #CephVersionSpec @go(CephVersion,CephVersionSpec)
 
 	// A spec for available storage in the cluster and how it should be used
 	// +optional
 	// +nullable
-	storage?: #StorageScopeSpec @go(Storage)
+	storage?: null | #StorageScopeSpec @go(Storage,StorageScopeSpec)
 
 	// The annotations-related configuration to add/set on each Pod related object.
 	// +nullable
 	// +optional
-	annotations?: #AnnotationsSpec @go(Annotations)
+	annotations?: null | #AnnotationsSpec @go(Annotations,AnnotationsSpec)
 
 	// The labels-related configuration to add/set on each Pod related object.
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	labels?: #LabelsSpec @go(Labels)
+	labels?: null | #LabelsSpec @go(Labels,LabelsSpec)
 
 	// The placement-related configuration to pass to kubernetes (affinity, node selector, tolerations).
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	placement?: #PlacementSpec @go(Placement)
+	placement?: null | #PlacementSpec @go(Placement,PlacementSpec)
 
 	// Network related configuration
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	network?: #NetworkSpec @go(Network)
+	network?: null | #NetworkSpec @go(Network,NetworkSpec)
 
 	// Resources set resource requests and limits
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	resources?: #ResourceSpec @go(Resources)
+	resources?: null | #ResourceSpec @go(Resources,ResourceSpec)
 
 	// PriorityClassNames sets priority classes on components
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	priorityClassNames?: #PriorityClassNamesSpec @go(PriorityClassNames)
+	priorityClassNames?: null | #PriorityClassNamesSpec @go(PriorityClassNames,PriorityClassNamesSpec)
 
 	// The path on the host where config and data can be persisted
 	// +kubebuilder:validation:Pattern=`^/(\S+)`
@@ -152,38 +167,38 @@ import (
 	// A spec for configuring disruption management.
 	// +nullable
 	// +optional
-	disruptionManagement?: #DisruptionManagementSpec @go(DisruptionManagement)
+	disruptionManagement?: null | #DisruptionManagementSpec @go(DisruptionManagement,DisruptionManagementSpec)
 
 	// A spec for mon related options
 	// +optional
 	// +nullable
-	mon?: #MonSpec @go(Mon)
+	mon?: null | #MonSpec @go(Mon,MonSpec)
 
 	// A spec for the crash controller
 	// +optional
 	// +nullable
-	crashCollector?: #CrashCollectorSpec @go(CrashCollector)
+	crashCollector?: null | #CrashCollectorSpec @go(CrashCollector,CrashCollectorSpec)
 
 	// Dashboard settings
 	// +optional
 	// +nullable
-	dashboard?: #DashboardSpec @go(Dashboard)
+	dashboard?: null | #DashboardSpec @go(Dashboard,DashboardSpec)
 
 	// Prometheus based Monitoring settings
 	// +optional
 	// +nullable
-	monitoring?: #MonitoringSpec @go(Monitoring)
+	monitoring?: null | #MonitoringSpec @go(Monitoring,MonitoringSpec)
 
 	// Whether the Ceph Cluster is running external to this Kubernetes cluster
 	// mon, mgr, osd, mds, and discover daemons will not be created for external clusters.
 	// +optional
 	// +nullable
-	external?: #ExternalSpec @go(External)
+	external?: null | #ExternalSpec @go(External,ExternalSpec)
 
 	// A spec for mgr related options
 	// +optional
 	// +nullable
-	mgr?: #MgrSpec @go(Mgr)
+	mgr?: null | #MgrSpec @go(Mgr,MgrSpec)
 
 	// Remove the OSD that is out and safe to remove only if this option is true
 	// +optional
@@ -193,22 +208,22 @@ import (
 	// deletion is not imminent.
 	// +optional
 	// +nullable
-	cleanupPolicy?: #CleanupPolicySpec @go(CleanupPolicy)
+	cleanupPolicy?: null | #CleanupPolicySpec @go(CleanupPolicy,CleanupPolicySpec)
 
 	// Internal daemon healthchecks and liveness probe
 	// +optional
 	// +nullable
-	healthCheck?: #CephClusterHealthCheckSpec @go(HealthCheck)
+	healthCheck?: null | #CephClusterHealthCheckSpec @go(HealthCheck,CephClusterHealthCheckSpec)
 
 	// Security represents security settings
 	// +optional
 	// +nullable
-	security?: #ClusterSecuritySpec @go(Security)
+	security?: null | #ClusterSecuritySpec @go(Security,ClusterSecuritySpec)
 
 	// Logging represents loggings settings
 	// +optional
 	// +nullable
-	logCollector?: #LogCollectorSpec @go(LogCollector)
+	logCollector?: null | #LogCollectorSpec @go(LogCollector,LogCollectorSpec)
 
 	// CSI Driver Options applied per cluster.
 	// +optional
@@ -217,12 +232,12 @@ import (
 	// Ceph Config options
 	// +optional
 	// +nullable
-	cephConfig?: {[string]: [string]: string} @go(CephConfig,map[string]map[string]string)
+	cephConfig?: null | {[string]: [string]: string} @go(CephConfig,map[string]map[string]string)
 
 	// CephConfigFromSecret works exactly like CephConfig but takes config value from Secret Key reference.
 	// +optional
 	// +nullable
-	cephConfigFromSecret?: {[string]: [string]: v1.#SecretKeySelector} @go(CephConfigFromSecret,map[string]map[string]v1.SecretKeySelector)
+	cephConfigFromSecret?: null | {[string]: [string]: v1.#SecretKeySelector} @go(CephConfigFromSecret,map[string]map[string]v1.SecretKeySelector)
 }
 
 // CSIDriverSpec defines CSI Driver settings applied per cluster.
@@ -286,12 +301,12 @@ import (
 	// KeyManagementService is the main Key Management option
 	// +optional
 	// +nullable
-	kms?: #KeyManagementServiceSpec @go(KeyManagementService)
+	kms?: null | #KeyManagementServiceSpec @go(KeyManagementService,KeyManagementServiceSpec)
 
 	// KeyRotation defines options for Key Rotation.
 	// +optional
 	// +nullable
-	keyRotation?: #KeyRotationSpec @go(KeyRotation)
+	keyRotation?: null | #KeyRotationSpec @go(KeyRotation,KeyRotationSpec)
 }
 
 // ClusterSecuritySpec is the CephCluster security spec to include various security items such as kms
@@ -299,12 +314,12 @@ import (
 	// KeyManagementService is the main Key Management option
 	// +optional
 	// +nullable
-	kms?: #KeyManagementServiceSpec @go(KeyManagementService)
+	kms?: null | #KeyManagementServiceSpec @go(KeyManagementService,KeyManagementServiceSpec)
 
 	// KeyRotation defines options for rotation of OSD disk encryption keys.
 	// +optional
 	// +nullable
-	keyRotation?: #KeyRotationSpec @go(KeyRotation)
+	keyRotation?: null | #KeyRotationSpec @go(KeyRotation,KeyRotationSpec)
 
 	// CephX configures CephX key settings. More: https://docs.ceph.com/en/latest/dev/cephx/
 	// +optional
@@ -312,18 +327,33 @@ import (
 }
 
 #ClusterCephxConfig: {
+	// AllowedCiphers is an advanced configuration that can disrupt cluster availability!
+	// Review Rook documentation carefully before setting this in a production cluster!
+	//
+	// AllowedCiphers sets the Ceph config `auth_allowed_ciphers` to the list given.
+	// If the list is empty, Rook will enable support for all ciphers.
+	// +optional
+	// +listType=set
+	// +kubebuilder:validation:MinItems=1
+	// +kubebuilder:validation:MaxItems=2
+	// +kubebuilder:validation:items:Enum=aes;aes256k
+	allowedCiphers?: [...#CephxKeyType] @go(AllowedCiphers,[]CephxKeyType)
+
 	// Daemon configures CephX key settings for local Ceph daemons managed by Rook and part of the
 	// Ceph cluster. Daemon CephX keys can be rotated without affecting client connections.
+	// +optional
 	daemon?: #CephxConfig @go(Daemon)
 
 	// RBDMirrorPeer configures CephX key settings of the `rbd-mirror-peer` user that is used for creating
 	// bootstrap peer token used connect peer clusters. Rotating the `rbd-mirror-peer` user key will update
 	// the mirror peer token.
 	// Rotation will affect any existing peers connected to this cluster, so take care when exercising this option.
+	// +optional
 	rbdMirrorPeer?: #CephxConfig @go(RBDMirrorPeer)
 
 	// CSI configures CephX key rotation settings for the Ceph-CSI daemons in the current Kubernetes cluster.
 	// CSI key rotation can affect existing PV connections, so take care when exercising this option.
+	// +optional
 	csi?: #CephXConfigWithPriorCount @go(CSI)
 }
 
@@ -343,6 +373,7 @@ import (
 	keepPriorKeyCountMax?: uint8 @go(KeepPriorKeyCountMax)
 }
 
+// +kubebuilder:validation:XValidation:message="keyGeneration cannot be removed once set",rule="!has(oldSelf.keyGeneration) || has(self.keyGeneration)"
 #CephxConfig: {
 	// KeyRotationPolicy controls if and when CephX keys are rotated after initial creation.
 	// One of Disabled, or KeyGeneration. Default Disabled.
@@ -360,28 +391,55 @@ import (
 	// +kubebuilder:validation:Minimum=0
 	// +kubebuilder:validation:Maximum=4294967295
 	// +kubebuilder:validation:XValidation:message="keyGeneration cannot be decreased",rule="self >= oldSelf"
+	// +kubebuilder:validation:Format=int64
 	keyGeneration?: uint32 @go(KeyGeneration)
+
+	// KeyType specifies the desired CephX key cipher type.
+	// If unspecified, Ceph's default will be used.
+	// If KeyRotationPolicy is Disabled or unspecified (default), modifying this value will never
+	// initiate key rotation.
+	// If KeyRotationPolicy is set to an enabled value (any other value), modifying this may
+	// initiate key rotation.
+	// +optional
+	// +kubebuilder:validation:Enum=aes;aes256k
+	keyType?: #CephxKeyType @go(KeyType)
 }
 
+// A CephX key rotation policy controls if and when CephX keys are rotated after initial creation.
+// Supported values: Disabled, KeyGeneration. Default: Disabled.
 #CephxKeyRotationPolicy: string // #enumCephxKeyRotationPolicy
 
 #enumCephxKeyRotationPolicy:
 	#DisabledCephxKeyRotationPolicy |
 	#KeyGenerationCephxKeyRotationPolicy
 
+// A CephX key type represents a cipher type for CephX keys.
+// Supported values: aes, aes256k.
+// +kubebuilder:validation:MinLength=3
+// +kubebuilder:validation:MaxLength=7
+#CephxKeyType: string // #enumCephxKeyType
+
+#enumCephxKeyType:
+	#CephxKeyTypeUndefined |
+	#CephxKeyTypeAes |
+	#CephxKeyTypeAes256k
+
 #DisabledCephxKeyRotationPolicy:      #CephxKeyRotationPolicy & "Disabled"
 #KeyGenerationCephxKeyRotationPolicy: #CephxKeyRotationPolicy & "KeyGeneration"
+#CephxKeyTypeUndefined:               #CephxKeyType & ""
+#CephxKeyTypeAes:                     #CephxKeyType & "aes"
+#CephxKeyTypeAes256k:                 #CephxKeyType & "aes256k"
 
 // ObjectStoreSecuritySpec is spec to define security features like encryption
 #ObjectStoreSecuritySpec: {
 	// +optional
 	// +nullable
-	SecuritySpec?: #SecuritySpec
+	SecuritySpec?: null | #SecuritySpec @go(,SecuritySpec)
 
 	// The settings for supporting AWS-SSE:S3 with RGW
 	// +optional
 	// +nullable
-	s3?: #KeyManagementServiceSpec @go(ServerSideEncryptionS3)
+	s3?: null | #KeyManagementServiceSpec @go(ServerSideEncryptionS3,KeyManagementServiceSpec)
 }
 
 // KeyManagementServiceSpec represent various details of the KMS server
@@ -390,7 +448,7 @@ import (
 	// +optional
 	// +nullable
 	// +kubebuilder:pruning:PreserveUnknownFields
-	connectionDetails?: {[string]: string} @go(ConnectionDetails,map[string]string)
+	connectionDetails?: null | {[string]: string} @go(ConnectionDetails,map[string]string)
 
 	// TokenSecretName is the kubernetes secret containing the KMS token
 	// +optional
@@ -471,7 +529,7 @@ import (
 	// ExternalMgrEndpoints points to an existing Ceph prometheus exporter endpoint
 	// +optional
 	// +nullable
-	externalMgrEndpoints?: [...v1.#EndpointAddress] @go(ExternalMgrEndpoints,[]v1.EndpointAddress)
+	externalMgrEndpoints?: null | [...v1.#EndpointAddress] @go(ExternalMgrEndpoints,[]v1.EndpointAddress)
 
 	// ExternalMgrPrometheusPort Prometheus exporter port
 	// +kubebuilder:validation:Minimum=0
@@ -502,6 +560,12 @@ import (
 	// Time to wait before sending requests again to exporter server (seconds)
 	// +kubebuilder:default=5
 	statsPeriodSeconds?: int64 @go(StatsPeriodSeconds)
+
+	// Port is the listening port of the ceph-exporter process. Defaults to 9926.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=65535
+	// +optional
+	port?: int32 @go(Port)
 
 	// Whether host networking is enabled for CephExporter. If not set, the network settings from CephCluster.spec.networking will be applied.
 	// +nullable
@@ -788,6 +852,11 @@ import (
 	// The special value "Uninitialized" indicates that keys are being created for the first time.
 	// An empty string indicates that the version is unknown, as expected in brownfield deployments.
 	keyCephVersion?: string @go(KeyCephVersion)
+
+	// KeyType identifies the CephX key type for the current generation's keys, if known.
+	// If unknown, the value will be empty.
+	// +optional
+	keyType?: #CephxKeyType @go(KeyType)
 }
 
 #CephxStatusWithKeyCount: {
@@ -896,7 +965,7 @@ import (
 	// Zones is the list of zones
 	// +optional
 	// +nullable
-	zones?: [...#MonZoneSpec] @go(Zones,[]MonZoneSpec)
+	zones?: null | [...#MonZoneSpec] @go(Zones,[]MonZoneSpec)
 }
 
 // MonZoneSpec represents the specification of a zone in a Ceph Cluster
@@ -930,7 +999,11 @@ import (
 	// Modules is the list of ceph manager modules to enable/disable
 	// +optional
 	// +nullable
-	modules?: [...#Module] @go(Modules,[]Module)
+	modules?: null | [...#Module] @go(Modules,[]Module)
+
+	// Whether host networking is enabled for the Ceph Mgr. If not set, the network settings from CephCluster.spec.networking will be applied.
+	// +optional
+	hostNetwork?: null | bool @go(HostNetwork,*bool)
 }
 
 // Module represents mgr modules that the user wants to enable or disable
@@ -1015,16 +1088,17 @@ import (
 	// The root of the crush hierarchy utilized by the pool
 	// +optional
 	// +nullable
-	crushRoot?: string @go(CrushRoot)
+	crushRoot?: null | string @go(CrushRoot,string)
 
 	// The device class the OSD should set to for use in the pool
 	// +optional
 	// +nullable
-	deviceClass?: string @go(DeviceClass)
+	deviceClass?: null | string @go(DeviceClass,string)
 
 	// Allow rook operator to change the pool CRUSH tunables once the pool is created
+	// +nullable
 	// +optional
-	enableCrushUpdates?: bool @go(EnableCrushUpdates)
+	enableCrushUpdates?: null | bool @go(EnableCrushUpdates,*bool)
 
 	// DEPRECATED: use Parameters instead, e.g., Parameters["compression_mode"] = "force"
 	// The inline compression mode in Bluestore OSD to set to (options are: none, passive, aggressive, force)
@@ -1032,7 +1106,7 @@ import (
 	// Do NOT set a default value for kubebuilder as this will override the Parameters
 	// +optional
 	// +nullable
-	compressionMode?: string @go(CompressionMode)
+	compressionMode?: null | string @go(CompressionMode,string)
 
 	// The replication settings
 	// +optional
@@ -1046,7 +1120,7 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +optional
 	// +nullable
-	parameters?: {[string]: string} @go(Parameters,map[string]string)
+	parameters?: null | {[string]: string} @go(Parameters,map[string]string)
 
 	// EnableRBDStats is used to enable gathering of statistics for all RBD images in the pool
 	enableRBDStats?: bool @go(EnableRBDStats)
@@ -1061,7 +1135,7 @@ import (
 	// The quota settings
 	// +optional
 	// +nullable
-	quotas?: #QuotaSpec @go(Quotas)
+	quotas?: null | #QuotaSpec @go(Quotas,QuotaSpec)
 
 	// The application name to set on the pool. Only expected to be set for rgw pools.
 	// +optional
@@ -1092,7 +1166,7 @@ import (
 #MirrorHealthCheckSpec: {
 	// +optional
 	// +nullable
-	mirror?: #HealthCheckSpec @go(Mirror)
+	mirror?: null | #HealthCheckSpec @go(Mirror,HealthCheckSpec)
 }
 
 // CephBlockPoolStatus represents the mirroring status of Ceph Storage Pool
@@ -1117,7 +1191,7 @@ import (
 
 	// +optional
 	// +nullable
-	info?: {[string]: string} @go(Info,map[string]string)
+	info?: null | {[string]: string} @go(Info,map[string]string)
 
 	// ObservedGeneration is the latest generation observed by the controller.
 	// +optional
@@ -1172,7 +1246,7 @@ import (
 	// States is the various state for all mirrored images
 	// +optional
 	// +nullable
-	states?: #StatesSpec @go(States)
+	states?: null | #StatesSpec @go(States,StatesSpec)
 
 	// ImageStates is the various state for all mirrored images
 	// +optional
@@ -1182,12 +1256,12 @@ import (
 	// GroupHealth is the health of the mirrored image group
 	// +optional
 	// +nullable
-	group_health?: string @go(GroupHealth)
+	group_health?: null | string @go(GroupHealth,string)
 
 	// GroupStates is the various state for all mirrored image groups
 	// +optional
 	// +nullable
-	group_states?: #StatesSpec @go(GroupStates)
+	group_states?: null | #StatesSpec @go(GroupStates,StatesSpec)
 }
 
 // StatesSpec are rbd images mirroring state
@@ -1278,7 +1352,7 @@ import (
 	// SnapshotSchedules is the list of snapshots scheduled
 	// +nullable
 	// +optional
-	snapshotSchedules?: [...#SnapshotSchedulesSpec] @go(SnapshotSchedules,[]SnapshotSchedulesSpec)
+	snapshotSchedules?: null | [...#SnapshotSchedulesSpec] @go(SnapshotSchedules,[]SnapshotSchedulesSpec)
 
 	// LastChecked is the last time time the status was checked
 	// +optional
@@ -1478,11 +1552,11 @@ import (
 #FilesystemSpec: {
 	// The metadata pool settings
 	// +nullable
-	metadataPool: #NamedPoolSpec @go(MetadataPool)
+	metadataPool: null | #NamedPoolSpec @go(MetadataPool,NamedPoolSpec)
 
 	// The data pool settings, with optional predefined pool name.
 	// +nullable
-	dataPools: [...#NamedPoolSpec] @go(DataPools,[]NamedPoolSpec)
+	dataPools: null | [...#NamedPoolSpec] @go(DataPools,[]NamedPoolSpec)
 
 	// Preserve pool names as specified
 	// +optional
@@ -1525,25 +1599,25 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	placement?: #Placement @go(Placement)
+	placement?: null | #Placement @go(Placement,Placement)
 
 	// The annotations-related configuration to add/set on each Pod related object.
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	annotations?: #Annotations @go(Annotations)
+	annotations?: null | #Annotations @go(Annotations,Annotations)
 
 	// The labels-related configuration to add/set on each Pod related object.
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	labels?: #Labels @go(Labels)
+	labels?: null | #Labels @go(Labels,Labels)
 
 	// The resource requirements for the mds pods
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	resources?: v1.#ResourceRequirements @go(Resources)
+	resources?: null | v1.#ResourceRequirements @go(Resources,v1.ResourceRequirements)
 
 	// PriorityClassName sets priority classes on components
 	// +optional
@@ -1554,6 +1628,22 @@ import (
 
 	// +optional
 	startupProbe?: null | #ProbeSpec @go(StartupProbe,*ProbeSpec)
+
+	// CacheMemoryLimitFactor is the factor applied to the memory limit to determine the MDS cache memory limit.
+	// MDS cache memory limit should be set to 50-60% of RAM reserved for the MDS container.
+	// MDS uses approximately 125% of the value of mds_cache_memory_limit in RAM.
+	// This factor is applied when resources.limits.memory is set.
+	// +kubebuilder:validation:Minimum=0.0
+	// +kubebuilder:validation:Maximum=1.0
+	// +optional
+	cacheMemoryLimitFactor?: null | float64 @go(CacheMemoryLimitFactor,*float64)
+
+	// CacheMemoryRequestFactor is the factor applied to the memory request to determine the MDS cache memory limit.
+	// This factor is applied when resources.requests.memory is set and resources.limits.memory is not set.
+	// +kubebuilder:validation:Minimum=0.0
+	// +kubebuilder:validation:Maximum=1.0
+	// +optional
+	cacheMemoryRequestFactor?: null | float64 @go(CacheMemoryRequestFactor,*float64)
 }
 
 // FSMirroringSpec represents the setting for a mirrored filesystem
@@ -1600,7 +1690,7 @@ import (
 	// Use only info and put mirroringStatus in it?
 	// +optional
 	// +nullable
-	info?: {[string]: string} @go(Info,map[string]string)
+	info?: null | {[string]: string} @go(Info,map[string]string)
 	cephx?: #LocalCephxStatus @go(Cephx)
 
 	// MirroringStatus is the filesystem mirroring status
@@ -1618,7 +1708,7 @@ import (
 	// PoolMirroringStatus is the mirroring status of a filesystem
 	// +nullable
 	// +optional
-	daemonsStatus?: [...#FilesystemMirroringInfo] @go(FilesystemMirroringAllInfo,[]FilesystemMirroringInfo)
+	daemonsStatus?: null | [...#FilesystemMirroringInfo] @go(FilesystemMirroringAllInfo,[]FilesystemMirroringInfo)
 
 	// LastChecked is the last time time the status was checked
 	// +optional
@@ -1638,7 +1728,7 @@ import (
 	// SnapshotSchedules is the list of snapshots scheduled
 	// +nullable
 	// +optional
-	snapshotSchedules?: [...#FilesystemSnapshotSchedulesSpec] @go(SnapshotSchedules,[]FilesystemSnapshotSchedulesSpec)
+	snapshotSchedules?: null | [...#FilesystemSnapshotSchedulesSpec] @go(SnapshotSchedules,[]FilesystemSnapshotSchedulesSpec)
 
 	// LastChecked is the last time time the status was checked
 	// +optional
@@ -1789,6 +1879,7 @@ import (
 // +kubebuilder:printcolumn:name="Age",type=date,JSONPath=`.metadata.creationTimestamp`
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName=cephos
+// +kubebuilder:subresource:scale:specpath=.spec.gateway.instances,statuspath=.status.replicas,selectorpath=.status.selector
 #CephObjectStore: {
 	metav1.#TypeMeta
 	metadata: metav1.#ObjectMeta @go(ObjectMeta)
@@ -1811,17 +1902,17 @@ import (
 	// The metadata pool settings
 	// +optional
 	// +nullable
-	metadataPool?: #PoolSpec @go(MetadataPool)
+	metadataPool?: null | #PoolSpec @go(MetadataPool,PoolSpec)
 
 	// The data pool settings
 	// +optional
 	// +nullable
-	dataPool?: #PoolSpec @go(DataPool)
+	dataPool?: null | #PoolSpec @go(DataPool,PoolSpec)
 
 	// The pool information when configuring RADOS namespaces in existing pools.
 	// +optional
 	// +nullable
-	sharedPools?: #ObjectSharedPoolsSpec @go(SharedPools)
+	sharedPools?: null | #ObjectSharedPoolsSpec @go(SharedPools,ObjectSharedPoolsSpec)
 
 	// Preserve pools on object store deletion
 	// +optional
@@ -1830,7 +1921,7 @@ import (
 	// The rgw pod info
 	// +optional
 	// +nullable
-	gateway?: #GatewaySpec @go(Gateway)
+	gateway?: null | #GatewaySpec @go(Gateway,GatewaySpec)
 
 	// The protocol specification
 	// +optional
@@ -1843,12 +1934,12 @@ import (
 	// The multisite info
 	// +optional
 	// +nullable
-	zone?: #ZoneSpec @go(Zone)
+	zone?: null | #ZoneSpec @go(Zone,ZoneSpec)
 
 	// The RGW health probes
 	// +optional
 	// +nullable
-	healthCheck?: #ObjectHealthCheckSpec @go(HealthCheck)
+	healthCheck?: null | #ObjectHealthCheckSpec @go(HealthCheck,ObjectHealthCheckSpec)
 
 	// Security represents security settings
 	// +optional
@@ -1921,23 +2012,27 @@ import (
 	default?: bool @go(Default)
 
 	// The metadata pool used to store ObjectStore bucket index.
+	// WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinLength=1
 	metadataPoolName: string @go(MetadataPoolName)
 
 	// The data pool used to store ObjectStore objects data.
+	// WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinLength=1
 	dataPoolName: string @go(DataPoolName)
 
 	// The data pool used to store ObjectStore data that cannot use erasure coding (ex: multi-part uploads).
 	// If dataPoolName is not erasure coded, then there is no need for dataNonECPoolName.
+	// WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
 	// +optional
 	dataNonECPoolName?: string @go(DataNonECPoolName)
 
 	// StorageClasses can be selected by user to override dataPoolName during object creation.
 	// Each placement has default STANDARD StorageClass pointing to dataPoolName.
 	// This list allows defining additional StorageClasses on top of default STANDARD storage class.
+	// +kubebuilder:validation:MaxItems=10
 	// +optional
 	storageClasses?: [...#PlacementStorageClassSpec] @go(StorageClasses,[]PlacementStorageClassSpec)
 }
@@ -1954,6 +2049,7 @@ import (
 	name: string @go(Name)
 
 	// DataPoolName is the data pool used to store ObjectStore objects data.
+	// WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinLength=1
 	dataPoolName: string @go(DataPoolName)
@@ -1992,28 +2088,28 @@ import (
 	// +kubebuilder:validation:Maximum=65535
 	// +nullable
 	// +optional
-	securePort?: int32 @go(SecurePort)
+	securePort?: null | int32 @go(SecurePort,int32)
 
 	// The number of pods in the rgw replicaset.
 	// +nullable
 	// +optional
-	instances?: int32 @go(Instances)
+	instances?: null | int32 @go(Instances,int32)
 
 	// The name of the secret that stores the ssl certificate for secure rgw connections
 	// +nullable
 	// +optional
-	sslCertificateRef?: string @go(SSLCertificateRef)
+	sslCertificateRef?: null | string @go(SSLCertificateRef,string)
 
 	// The name of the secret that stores custom ca-bundle with root and intermediate certificates.
 	// +nullable
 	// +optional
-	caBundleRef?: string @go(CaBundleRef)
+	caBundleRef?: null | string @go(CaBundleRef,string)
 
 	// The affinity to place the rgw pods (default is to place on any available node)
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	placement?: #Placement @go(Placement)
+	placement?: null | #Placement @go(Placement,Placement)
 
 	// DisableMultisiteSyncTraffic, when true, prevents this object store's gateways from
 	// transmitting multisite replication data. Note that this value does not affect whether
@@ -2027,19 +2123,19 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	annotations?: #Annotations @go(Annotations)
+	annotations?: null | #Annotations @go(Annotations,Annotations)
 
 	// The labels-related configuration to add/set on each Pod related object.
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	labels?: #Labels @go(Labels)
+	labels?: null | #Labels @go(Labels,Labels)
 
 	// The resource requirements for the rgw pods
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	resources?: v1.#ResourceRequirements @go(Resources)
+	resources?: null | v1.#ResourceRequirements @go(Resources,v1.ResourceRequirements)
 
 	// PriorityClassName sets priority classes on the rgw pods
 	// +optional
@@ -2050,7 +2146,7 @@ import (
 	// external RGW endpoint that is a load balancer that sends requests to the multiple RGWs.
 	// +nullable
 	// +optional
-	externalRgwEndpoints?: [...#EndpointAddress] @go(ExternalRgwEndpoints,[]EndpointAddress)
+	externalRgwEndpoints?: null | [...#EndpointAddress] @go(ExternalRgwEndpoints,[]EndpointAddress)
 
 	// The configuration related to add/set on each rgw service.
 	// +optional
@@ -2086,7 +2182,7 @@ import (
 	// applied. Use with caution.
 	// +nullable
 	// +optional
-	rgwConfig?: {[string]: string} @go(RgwConfig,map[string]string)
+	rgwConfig?: null | {[string]: string} @go(RgwConfig,map[string]string)
 
 	// RgwConfigFromSecret works exactly like RgwConfig but takes config value from Secret Key reference.
 	// Values are modified at runtime without RGW restart.
@@ -2094,7 +2190,7 @@ import (
 	// applied. Use with caution.
 	// +nullable
 	// +optional
-	rgwConfigFromSecret?: {[string]: v1.#SecretKeySelector} @go(RgwConfigFromSecret,map[string]v1.SecretKeySelector)
+	rgwConfigFromSecret?: null | {[string]: v1.#SecretKeySelector} @go(RgwConfigFromSecret,map[string]v1.SecretKeySelector)
 
 	// RgwCommandFlags sets Ceph RGW config values for the gateway clients that serve this object
 	// store. Values are modified at RGW startup, resulting in RGW pod restarts.
@@ -2102,7 +2198,7 @@ import (
 	// applied. Use with caution.
 	// +nullable
 	// +optional
-	rgwCommandFlags?: {[string]: string} @go(RgwCommandFlags,map[string]string)
+	rgwCommandFlags?: null | {[string]: string} @go(RgwCommandFlags,map[string]string)
 
 	// ReadAffinity defines the RGW read affinity policy to optimize the read requests for the RGW clients
 	// Note: Only supported from Ceph Tentacle (v20)
@@ -2148,7 +2244,7 @@ import (
 	// This option overrides S3.Enabled value.
 	// +optional
 	// +nullable
-	enableAPIs?: [...#ObjectStoreAPI] @go(EnableAPIs,[]ObjectStoreAPI)
+	enableAPIs?: null | [...#ObjectStoreAPI] @go(EnableAPIs,[]ObjectStoreAPI)
 
 	// The spec for S3
 	// +optional
@@ -2254,6 +2350,12 @@ import (
 // ObjectStoreStatus represents the status of a Ceph Object Store resource
 #ObjectStoreStatus: {
 	// +optional
+	replicas?: int32 @go(Replicas)
+
+	// +optional
+	selector?: string @go(Selector)
+
+	// +optional
 	phase?: #ConditionType @go(Phase)
 
 	// +optional
@@ -2264,7 +2366,7 @@ import (
 
 	// +optional
 	// +nullable
-	info?: {[string]: string} @go(Info,map[string]string)
+	info?: null | {[string]: string} @go(Info,map[string]string)
 	cephx?: #LocalCephxStatus @go(Cephx)
 	conditions?: [...#Condition] @go(Conditions,[]Condition)
 
@@ -2276,11 +2378,11 @@ import (
 #ObjectEndpoints: {
 	// +optional
 	// +nullable
-	insecure?: [...string] @go(Insecure,[]string)
+	insecure?: null | [...string] @go(Insecure,[]string)
 
 	// +optional
 	// +nullable
-	secure?: [...string] @go(Secure,[]string)
+	secure?: null | [...string] @go(Secure,[]string)
 }
 
 // ObjectStoreHostingSpec represents the hosting settings for the object store
@@ -2350,7 +2452,7 @@ import (
 
 	// +optional
 	// +nullable
-	info?: {[string]: string} @go(Info,map[string]string)
+	info?: null | {[string]: string} @go(Info,map[string]string)
 
 	// ObservedGeneration is the latest generation observed by the controller.
 	// +optional
@@ -2358,7 +2460,7 @@ import (
 
 	// +optional
 	// +nullable
-	keys?: [...#SecretReference] @go(Keys,[]SecretReference)
+	keys?: null | [...#SecretReference] @go(Keys,[]SecretReference)
 }
 
 #SecretReference: {
@@ -2380,7 +2482,7 @@ import (
 	// +optional
 	store?: string @go(Store)
 
-	// The display name for the ceph users
+	// The display name for the ceph user.
 	// +optional
 	displayName?: string @go(DisplayName)
 
@@ -2400,7 +2502,19 @@ import (
 	// The namespace where the parent CephCluster and CephObjectStore are found
 	// +optional
 	clusterNamespace?: string @go(ClusterNamespace)
+
+	// The op-mask of the user.
+	// +optional
+	// +kubebuilder:validation:MinItems=0
+	// +kubebuilder:validation:MaxItems=3
+	// +listType=set
+	opMask?: null | [...#ObjectUserOpMask] @go(OpMask,*[]ObjectUserOpMask)
 }
+
+// Internally, RGW labels "operations" on persistent state as `RGW_OP_TYPE_READ` (`read`), `RGW_OP_TYPE_WRITE` (`write`), or `RGW_OP_TYPE_DELETE` (`delete`). All RGW users have an "operation mask", which does not function as mask or filter as is typically implied by the word "mask", but as a set of allowed or permissible "operation" types the user is able to perform. The "operation mask" is applied regardless of the bucket or IAM policy. For example, in order for an RGW user to be able to read an object from a bucket, that user must have **both** the `read` "op mask" bit and an IAM/bucket policy that allows `s3:GetObject`. The default operations allowed are `read`, `write`, and `delete`. Setting the value to `[]` (an empty YAML sequence) causes all "operations" in the mask to be removed, meaning that the user will not be able to perform any operations. These operation masks are supported: `read`, `write`, `delete`
+// +enum
+// +kubebuilder:validation:Enum=read;write;delete
+#ObjectUserOpMask: string
 
 // Additional admin-level capabilities for the Ceph object store user
 #ObjectUserCapSpec: {
@@ -2515,6 +2629,8 @@ import (
 }
 
 // CephObjectRealm represents a Ceph Object Store Gateway Realm
+// +kubebuilder:printcolumn:name="Phase",type=string,JSONPath=`.status.phase`
+// +kubebuilder:printcolumn:name="Age",type=date,JSONPath=`.metadata.creationTimestamp`
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName=cephor
 #CephObjectRealm: {
@@ -2523,7 +2639,7 @@ import (
 
 	// +nullable
 	// +optional
-	spec?: #ObjectRealmSpec @go(Spec)
+	spec?: null | #ObjectRealmSpec @go(Spec,ObjectRealmSpec)
 
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +optional
@@ -2578,7 +2694,7 @@ import (
 
 // ObjectZoneGroupSpec represent the spec of an ObjectZoneGroup
 #ObjectZoneGroupSpec: {
-	// The display name for the ceph users
+	// The name of the realm the zone group is a member of.
 	realm: string @go(Realm)
 }
 
@@ -2607,23 +2723,23 @@ import (
 
 // ObjectZoneSpec represent the spec of an ObjectZone
 #ObjectZoneSpec: {
-	// The display name for the ceph users
+	// The name of the zone group the zone is a member of.
 	zoneGroup: string @go(ZoneGroup)
 
 	// The metadata pool settings
 	// +optional
 	// +nullable
-	metadataPool?: #PoolSpec @go(MetadataPool)
+	metadataPool?: null | #PoolSpec @go(MetadataPool,PoolSpec)
 
 	// The data pool settings
 	// +optional
 	// +nullable
-	dataPool?: #PoolSpec @go(DataPool)
+	dataPool?: null | #PoolSpec @go(DataPool,PoolSpec)
 
 	// The pool information when configuring RADOS namespaces in existing pools.
 	// +optional
 	// +nullable
-	sharedPools?: #ObjectSharedPoolsSpec @go(SharedPools)
+	sharedPools?: null | #ObjectSharedPoolsSpec @go(SharedPools,ObjectSharedPoolsSpec)
 
 	// If this zone cannot be accessed from other peer Ceph clusters via the ClusterIP Service
 	// endpoint created by Rook, you must set this to the externally reachable endpoint(s). You may
@@ -2637,7 +2753,7 @@ import (
 	// (see CephObjectStore.spec.gateway.disableMultisiteSyncTraffic).
 	// +nullable
 	// +optional
-	customEndpoints?: [...string] @go(CustomEndpoints,[]string)
+	customEndpoints?: null | [...string] @go(CustomEndpoints,[]string)
 
 	// Preserve pools on object zone deletion
 	// +optional
@@ -2795,6 +2911,8 @@ import (
 }
 
 // CephBucketNotification represents a Bucket Notifications
+// +kubebuilder:printcolumn:name="Phase",type=string,JSONPath=`.status.phase`
+// +kubebuilder:printcolumn:name="Age",type=date,JSONPath=`.metadata.creationTimestamp`
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:shortName=cephbn
 #CephBucketNotification: {
@@ -2816,7 +2934,7 @@ import (
 }
 
 // BucketNotificationSpec represent the event type of the bucket notification
-// +kubebuilder:validation:Enum="s3:ObjectCreated:*";"s3:ObjectCreated:Put";"s3:ObjectCreated:Post";"s3:ObjectCreated:Copy";"s3:ObjectCreated:CompleteMultipartUpload";"s3:ObjectRemoved:*";"s3:ObjectRemoved:Delete";"s3:ObjectRemoved:DeleteMarkerCreated"
+// See: https://docs.ceph.com/en/latest/radosgw/s3-notification-compatibility/#event-types
 #BucketNotificationEvent: string
 
 // BucketNotificationSpec represent the spec of a Bucket Notification
@@ -2875,10 +2993,16 @@ import (
 	// nullable
 	// optional
 	annotations?: #Annotations @go(Annotations)
+
+	// The labels-related configuration to add/set on each rgw service.
+	// +optional
+	labels?: #Labels @go(Labels)
 }
 
 // CephNFS represents a Ceph NFS
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
+// +kubebuilder:printcolumn:name="Phase",type=string,JSONPath=`.status.phase`
+// +kubebuilder:printcolumn:name="Age",type=date,JSONPath=`.metadata.creationTimestamp`
 // +kubebuilder:subresource:status
 #CephNFS: {
 	metav1.#TypeMeta
@@ -2887,7 +3011,13 @@ import (
 
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +optional
-	status?: null | #Status @go(Status,*Status)
+	status?: null | #NFSStatus @go(Status,*NFSStatus)
+}
+
+// NFSStatus represents the status of Ceph NFS
+#NFSStatus: {
+	#Status
+	cephx?: #LocalCephxStatus @go(Cephx)
 }
 
 // CephNFSList represents a list Ceph NFSes
@@ -2903,7 +3033,7 @@ import (
 	// RADOS is the Ganesha RADOS specification
 	// +nullable
 	// +optional
-	rados?: #GaneshaRADOSSpec @go(RADOS)
+	rados?: null | #GaneshaRADOSSpec @go(RADOS,GaneshaRADOSSpec)
 
 	// Server is the Ganesha Server specification
 	server: #GaneshaServerSpec @go(Server)
@@ -2936,25 +3066,25 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	placement?: #Placement @go(Placement)
+	placement?: null | #Placement @go(Placement,Placement)
 
 	// The annotations-related configuration to add/set on each Pod related object.
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	annotations?: #Annotations @go(Annotations)
+	annotations?: null | #Annotations @go(Annotations,Annotations)
 
 	// The labels-related configuration to add/set on each Pod related object.
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	labels?: #Labels @go(Labels)
+	labels?: null | #Labels @go(Labels,Labels)
 
 	// Resources set resource requests and limits
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	resources?: v1.#ResourceRequirements @go(Resources)
+	resources?: null | v1.#ResourceRequirements @go(Resources,v1.ResourceRequirements)
 
 	// PriorityClassName sets the priority class on the pods
 	// +optional
@@ -2973,6 +3103,24 @@ import (
 	// If LivenessProbe.Disabled is false and LivenessProbe.Probe is nil uses default probe.
 	// +optional
 	livenessProbe?: null | #ProbeSpec @go(LivenessProbe,*ProbeSpec)
+
+	// Image is the container image used to launch the Ceph NFS (Ganesha) daemon(s).
+	// The image must include the NFS Ganesha binaries, such as are included with the official Ceph releases. E.g.: quay.io/ceph/ceph:<tag>
+	// If not specified, the Ceph image defined in the CephCluster is used.
+	// Overriding the CephCluster defined image is not normally necessary when using the official Ceph images.
+	// The image must contain the NFS Ganesha and dbus packages.
+	// If the SSSD sidecar is enabled, the image must also contain the sssd-client package.
+	// +optional
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=1572864
+	image?: string @go(Image)
+
+	// ImagePullPolicy describes a policy for if/when to pull a container image
+	// One of Always, Never, IfNotPresent.
+	// This field only has effect if an image is specified.
+	// +optional
+	// +kubebuilder:validation:Enum=IfNotPresent;Always;Never;""
+	imagePullPolicy?: v1.#PullPolicy @go(ImagePullPolicy)
 }
 
 // NFSSecuritySpec represents security configurations for an NFS server pod
@@ -3137,7 +3285,7 @@ import (
 	// +kubebuilder:validation:XValidation:message="network provider must be disabled (reverted to empty string) before a new provider is enabled",rule="self == '' || oldSelf == '' || self == oldSelf"
 	// +nullable
 	// +optional
-	provider?: #NetworkProviderType @go(Provider)
+	provider?: null | #NetworkProviderType @go(Provider,NetworkProviderType)
 
 	// Selectors define NetworkAttachmentDefinitions to be used for Ceph public and/or cluster
 	// networks when the "multus" network provider is used. This config section is not used for
@@ -3164,7 +3312,7 @@ import (
 	//
 	// +nullable
 	// +optional
-	selectors?: {[string]: string} @go(Selectors,map[CephNetworkType]string)
+	selectors?: null | {[string]: string} @go(Selectors,map[CephNetworkType]string)
 
 	// AddressRanges specify a list of CIDRs that Rook will apply to Ceph's 'public_network' and/or
 	// 'cluster_network' configurations. This config section may be used for the "host" or "multus"
@@ -3189,7 +3337,7 @@ import (
 	// +kubebuilder:validation:Enum=IPv4;IPv6
 	// +nullable
 	// +optional
-	ipFamily?: #IPFamilyType @go(IPFamily)
+	ipFamily?: null | #IPFamilyType @go(IPFamily,IPFamilyType)
 
 	// DualStack determines whether Ceph daemons should listen on both IPv4 and IPv6
 	// +optional
@@ -3309,7 +3457,7 @@ import (
 	pgHealthCheckTimeout?: int @go(PGHealthCheckTimeout,time.Duration)
 
 	// PgHealthyRegex is the regular expression that is used to determine which PG states should be considered healthy.
-	// The default is `^(active\+clean|active\+clean\+scrubbing|active\+clean\+scrubbing\+deep)$`
+	// The default is `^active(\+(clean|deep|scrubbing|snaptrim|snaptrim_wait))+$`
 	// +optional
 	pgHealthyRegex?: string @go(PGHealthyRegex)
 
@@ -3385,7 +3533,7 @@ import (
 
 	// +optional
 	// +nullable
-	info?: {[string]: string} @go(Info,map[string]string)
+	info?: null | {[string]: string} @go(Info,map[string]string)
 
 	// ObservedGeneration is the latest generation observed by the controller.
 	// +optional
@@ -3400,12 +3548,12 @@ import (
 	// Confirmation represents the cleanup confirmation
 	// +optional
 	// +nullable
-	confirmation?: #CleanupConfirmationProperty @go(Confirmation)
+	confirmation?: null | #CleanupConfirmationProperty @go(Confirmation,CleanupConfirmationProperty)
 
 	// SanitizeDisks represents way we sanitize disks
 	// +optional
 	// +nullable
-	sanitizeDisks?: #SanitizeDisksSpec @go(SanitizeDisks)
+	sanitizeDisks?: null | #SanitizeDisksSpec @go(SanitizeDisks,SanitizeDisksSpec)
 
 	// AllowUninstallWithVolumes defines whether we can proceed with the uninstall if they are RBD images still present
 	// +optional
@@ -3493,31 +3641,31 @@ import (
 	// Peers represents the peers spec
 	// +nullable
 	// +optional
-	peers?: #MirroringPeerSpec @go(Peers)
+	peers?: null | #MirroringPeerSpec @go(Peers,MirroringPeerSpec)
 
 	// The affinity to place the rgw pods (default is to place on any available node)
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	placement?: #Placement @go(Placement)
+	placement?: null | #Placement @go(Placement,Placement)
 
 	// The annotations-related configuration to add/set on each Pod related object.
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	annotations?: #Annotations @go(Annotations)
+	annotations?: null | #Annotations @go(Annotations,Annotations)
 
 	// The labels-related configuration to add/set on each Pod related object.
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	labels?: #Labels @go(Labels)
+	labels?: null | #Labels @go(Labels,Labels)
 
 	// The resource requirements for the rbd mirror pods
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	resources?: v1.#ResourceRequirements @go(Resources)
+	resources?: null | v1.#ResourceRequirements @go(Resources,v1.ResourceRequirements)
 
 	// PriorityClassName sets priority class on the rbd mirror pods
 	// +optional
@@ -3563,22 +3711,22 @@ import (
 	// The affinity to place the rgw pods (default is to place on any available node)
 	// +nullable
 	// +optional
-	placement?: #Placement @go(Placement)
+	placement?: null | #Placement @go(Placement,Placement)
 
 	// The annotations-related configuration to add/set on each Pod related object.
 	// +nullable
 	// +optional
-	annotations?: #Annotations @go(Annotations)
+	annotations?: null | #Annotations @go(Annotations,Annotations)
 
 	// The labels-related configuration to add/set on each Pod related object.
 	// +nullable
 	// +optional
-	labels?: #Labels @go(Labels)
+	labels?: null | #Labels @go(Labels,Labels)
 
 	// The resource requirements for the cephfs-mirror pods
 	// +nullable
 	// +optional
-	resources?: v1.#ResourceRequirements @go(Resources)
+	resources?: null | v1.#ResourceRequirements @go(Resources,v1.ResourceRequirements)
 
 	// PriorityClassName sets priority class on the cephfs-mirror pods
 	// +optional
@@ -3601,7 +3749,7 @@ import (
 #StorageScopeSpec: {
 	// +nullable
 	// +optional
-	nodes?: [...#Node] @go(Nodes,[]Node)
+	nodes?: null | [...#Node] @go(Nodes,[]Node)
 
 	// +optional
 	useAllNodes?: bool @go(UseAllNodes)
@@ -3616,13 +3764,13 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	config?: {[string]: string} @go(Config,map[string]string)
+	config?: null | {[string]: string} @go(Config,map[string]string)
 
 	#Selection
 
 	// +nullable
 	// +optional
-	storageClassDeviceSets?: [...#StorageClassDeviceSet] @go(StorageClassDeviceSets,[]StorageClassDeviceSet)
+	storageClassDeviceSets?: null | [...#StorageClassDeviceSet] @go(StorageClassDeviceSets,[]StorageClassDeviceSet)
 
 	// Migration handles the OSD migration
 	// +optional
@@ -3670,6 +3818,11 @@ import (
 	// The default is false since data rebalancing can cause temporary cluster slowdown.
 	// +optional
 	allowOsdCrushWeightUpdate?: bool @go(AllowOsdCrushWeightUpdate)
+
+	// The maximum number of OSDs to update in parallel.
+	// +kubebuilder:validation:Minimum=1
+	// +optional
+	osdMaxUpdatesInParallel?: uint32 @go(OSDMaxUpdatesInParallel)
 }
 
 // Migration handles the OSD migration
@@ -3704,12 +3857,12 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	resources?: v1.#ResourceRequirements @go(Resources)
+	resources?: null | v1.#ResourceRequirements @go(Resources,v1.ResourceRequirements)
 
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	config?: {[string]: string} @go(Config,map[string]string)
+	config?: null | {[string]: string} @go(Config,map[string]string)
 
 	#Selection
 }
@@ -3725,7 +3878,7 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	config?: {[string]: string} @go(Config,map[string]string)
+	config?: null | {[string]: string} @go(Config,map[string]string)
 }
 
 #Selection: {
@@ -3745,7 +3898,7 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	devices?: [...#Device] @go(Devices,[]Device)
+	devices?: null | [...#Device] @go(Devices,[]Device)
 
 	// PersistentVolumeClaims to use as storage
 	// +optional
@@ -3810,12 +3963,12 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	resources?: v1.#ResourceRequirements @go(Resources)
+	resources?: null | v1.#ResourceRequirements @go(Resources,v1.ResourceRequirements)
 
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	placement?: #Placement @go(Placement)
+	placement?: null | #Placement @go(Placement,Placement)
 
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
@@ -3826,7 +3979,7 @@ import (
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +nullable
 	// +optional
-	config?: {[string]: string} @go(Config,map[string]string)
+	config?: null | {[string]: string} @go(Config,map[string]string)
 
 	// VolumeClaimTemplates is a list of PVC templates for the underlying storage devices
 	volumeClaimTemplates: [...#VolumeClaimTemplate] @go(VolumeClaimTemplates,[]VolumeClaimTemplate)
@@ -3917,6 +4070,14 @@ import (
 	// +kubebuilder:validation:MaxLength=36
 	// +kubebuilder:validation:Pattern=`^[a-zA-Z0-9_-]+$`
 	clusterID?: string @go(ClusterID)
+
+	// The RADOS namespace ceph-csi uses for additional metadata it stores in the metadata pool of the CephFS.
+	// If not specified the default of the ceph-csi driver is used.
+	// +optional
+	// +kubebuilder:validation:XValidation:message="CSIMetadataRadosNamespace is immutable",rule="self == oldSelf"
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=1024
+	csiMetadataRadosNamespace?: string @go(CSIMetadataRadosNamespace)
 }
 
 // CephFilesystemSubVolumeGroupSpecPinning represents the pinning configuration of SubVolumeGroup
@@ -3948,7 +4109,7 @@ import (
 
 	// +optional
 	// +nullable
-	info?: {[string]: string} @go(Info,map[string]string)
+	info?: null | {[string]: string} @go(Info,map[string]string)
 
 	// ObservedGeneration is the latest generation observed by the controller.
 	// +optional
@@ -4047,7 +4208,7 @@ import (
 
 	// +optional
 	// +nullable
-	info?: {[string]: string} @go(Info,map[string]string)
+	info?: null | {[string]: string} @go(Info,map[string]string)
 
 	// +optional
 	mirroringStatus?: null | #MirroringStatusSpec @go(MirroringStatus,*MirroringStatusSpec)
@@ -4156,3 +4317,126 @@ import (
 
 // Always means the Ceph COSI driver will be deployed even if the object store is not present
 #COSIDeploymentStrategyAlways: #COSIDeploymentStrategy & "Always"
+
+// +genclient
+// +genclient:noStatus
+// +kubebuilder:resource:shortName=nvmeof,path=cephnvmeofgateways
+// +kubebuilder:printcolumn:name="Phase",type=string,JSONPath=`.status.phase`
+// +kubebuilder:printcolumn:name="Age",type=date,JSONPath=`.metadata.creationTimestamp`
+// +kubebuilder:subresource:status
+//
+// CephNVMeOFGateway represents a Ceph NVMe-oF Gateway
+// +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
+#CephNVMeOFGateway: {
+	metav1.#TypeMeta
+	metadata: metav1.#ObjectMeta @go(ObjectMeta)
+	spec:     #NVMeOFGatewaySpec @go(Spec)
+
+	// +optional
+	status?: null | #NVMeOFGatewayStatus @go(Status,*NVMeOFGatewayStatus)
+}
+
+// NVMeOFGatewayStatus represents the status of Ceph NVMe-oF Gateway
+#NVMeOFGatewayStatus: {
+	#Status
+	cephx?: #LocalCephxStatus @go(Cephx)
+}
+
+// CephNVMeOFGatewayList represents a list of Ceph NVMe-oF Gateways
+// +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
+#CephNVMeOFGatewayList: {
+	metav1.#TypeMeta
+	metadata: metav1.#ListMeta @go(ListMeta)
+	items: [...#CephNVMeOFGateway] @go(Items,[]CephNVMeOFGateway)
+}
+
+// NVMeOFGatewaySpec represents the spec of an NVMe-oF gateway
+#NVMeOFGatewaySpec: {
+	// Image is the container image to use for the NVMe-oF gateway daemon.
+	// For example, quay.io/ceph/nvmeof:1.5
+	// +kubebuilder:validation:MinLength=1
+	image: string @go(Image)
+
+	// The number of active gateway instances
+	// +kubebuilder:validation:Minimum=1
+	instances: int @go(Instances)
+
+	// Pool is the RADOS pool where NVMe-oF configuration is stored
+	// +kubebuilder:validation:MinLength=1
+	pool: string @go(Pool)
+
+	// Group is the gateway group name for high availability (ANA group)
+	// +kubebuilder:validation:MinLength=1
+	group: string @go(Group)
+
+	// ConfigMapRef is the name of the ConfigMap containing nvmeof.conf configuration
+	// If not specified, a default configuration will be generated
+	// +optional
+	// +kubebuilder:validation:MinLength=1
+	configMapRef?: string @go(ConfigMapRef)
+
+	// NVMeOFConfig is a map of section names to key-value pairs for nvmeof.conf configuration
+	// This allows users to override or add configuration options without needing to manage a ConfigMap
+	// +optional
+	nvmeofConfig?: {[string]: [string]: string} @go(NVMeOFConfig,map[string]map[string]string)
+
+	// The affinity to place the gateway pods
+	// +optional
+	placement?: #Placement @go(Placement)
+
+	// The annotations-related configuration to add/set on each Pod related object.
+	// +optional
+	annotations?: #Annotations @go(Annotations)
+
+	// The labels-related configuration to add/set on each Pod related object.
+	// +optional
+	labels?: #Labels @go(Labels)
+
+	// Resources set resource requests and limits
+	// +optional
+	resources?: v1.#ResourceRequirements @go(Resources)
+
+	// PriorityClassName sets the priority class on the pods
+	// +optional
+	priorityClassName?: string @go(PriorityClassName)
+
+	// Whether host networking is enabled for the gateway. If not set, the network settings from the cluster CR will be applied.
+	// +optional
+	hostNetwork?: null | bool @go(HostNetwork,*bool)
+
+	// Ports configuration for the NVMe-oF gateway
+	// +optional
+	ports?: null | #NVMeOFGatewayPorts @go(Ports,*NVMeOFGatewayPorts)
+
+	// A liveness-probe to verify that gateway has valid run-time state.
+	// If LivenessProbe.Disabled is false and LivenessProbe.Probe is nil uses default probe.
+	// +optional
+	livenessProbe?: null | #ProbeSpec @go(LivenessProbe,*ProbeSpec)
+}
+
+// NVMeOFGatewayPorts represents the port configuration for NVMe-oF gateway
+#NVMeOFGatewayPorts: {
+	// IOPort is the port for NVMe-oF IO traffic (default: 4420)
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=65535
+	// +optional
+	ioPort?: int32 @go(IOPort)
+
+	// GatewayPort is the port for the gateway service (default: 5500)
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=65535
+	// +optional
+	gatewayPort?: int32 @go(GatewayPort)
+
+	// MonitorPort is the port for the monitor service (default: 5499)
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=65535
+	// +optional
+	monitorPort?: int32 @go(MonitorPort)
+
+	// DiscoveryPort is the port for discovery service (default: 8009)
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=65535
+	// +optional
+	discoveryPort?: int32 @go(DiscoveryPort)
+}

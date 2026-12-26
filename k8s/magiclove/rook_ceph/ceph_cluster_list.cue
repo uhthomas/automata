@@ -16,13 +16,29 @@ import (
 
 #CephClusterList: items: [{
 	spec: {
-		cephConfig: osd: {
-			bdev_enable_discard:        "true"
-			bdev_async_discard_threads: "1"
+		cephConfig: {
+			osd: {
+				bdev_enable_discard:        "true"
+				bdev_async_discard_threads: "1"
+			}
+
+			// Discard increases write latency on the Samsung MZWLL3T2HMJP disks.
+			// Recheck these OSD IDs when replacing a disk.
+			for id in [0, 9, 10, 11, 12] {
+				"osd.\(id)": bdev_enable_discard: "false"
+			}
 		}
 		cephVersion: {
 			image:            "quay.io/ceph/ceph:v\(#CephVersion)"
 			allowUnsupported: false
+		}
+		security: cephx: {
+			daemon: {
+				keyRotationPolicy: cephv1.#KeyGenerationCephxKeyRotationPolicy
+				keyGeneration:     2
+			}
+			// The pinned CSI image bundles ceph-common 20.2.0 and requires AES keys.
+			csi: keyType: cephv1.#CephxKeyTypeAes
 		}
 		placement: {
 			mgr: tolerations: [{
@@ -40,7 +56,7 @@ import (
 		skipUpgradeChecks:                          false
 		continueUpgradeAfterChecksEvenIfNotHealthy: false
 		waitTimeoutForHealthyOSDInMinutes:          10
-		upgradeOSDRequiresHealthyPGs:               false
+		upgradeOSDRequiresHealthyPGs:               true
 		mon: count: 3
 		mgr: {
 			count: 2
@@ -55,7 +71,7 @@ import (
 				enabled: true
 			}, {
 				name:    "rook"
-				enabled: true
+				enabled: false
 			}]
 		}
 		dashboard: {
@@ -114,7 +130,7 @@ import (
 			mgr: {
 				limits: {
 					(v1.#ResourceCPU):    "4"
-					(v1.#ResourceMemory): "1Gi"
+					(v1.#ResourceMemory): "2Gi"
 				}
 				requests: (v1.#ResourceCPU): "1"
 			}
@@ -123,7 +139,7 @@ import (
 				(v1.#ResourceMemory): "1Gi"
 			}
 			osd: {
-				limits: (v1.#ResourceMemory): "3Gi"
+				limits: (v1.#ResourceMemory): "6Gi"
 				requests: (v1.#ResourceCPU):  "300m"
 			}
 			exporter: limits: {
@@ -136,6 +152,7 @@ import (
 			}
 		}
 		storage: {
+			osdMaxUpdatesInParallel:   1
 			useAllNodes:               false
 			useAllDevices:             false
 			allowDeviceClassUpdate:    false

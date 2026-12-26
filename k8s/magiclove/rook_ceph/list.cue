@@ -9,9 +9,9 @@ import (
 
 #Name:      "rook-ceph"
 #Namespace: #Name
-#Version:   "1.19.3"
+#Version:   "1.19.12"
 
-#CephVersion: "20.2.2"
+#CephVersion: "20.2.6-20261219"
 
 #List: v1.#List & {
 	apiVersion: "v1"

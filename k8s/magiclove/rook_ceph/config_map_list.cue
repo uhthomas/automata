@@ -114,10 +114,9 @@ import (
 		// (Optional) control the host mount of /etc/selinux for csi plugin pods.
 		CSI_PLUGIN_ENABLE_SELINUX_HOST_MOUNT: "false"
 
-		// The default version of CSI supported by Rook will be started. To change the version
-		// of the CSI driver to something other than what is officially supported, change
-		// these images to the desired release of the CSI driver.
-		// ROOK_CSI_CEPH_IMAGE: "quay.io/cephcsi/cephcsi:v3.7.2"
+		// Keep the existing CSI version until snapshot restores are verified
+		// with a fix for https://github.com/ceph/ceph-csi/issues/6839.
+		ROOK_CSI_CEPH_IMAGE: "quay.io/cephcsi/cephcsi:v3.16.2"
 		// ROOK_CSI_REGISTRAR_IMAGE: "registry.k8s.io/sig-storage/csi-node-driver-registrar:v2.7.0"
 		// ROOK_CSI_RESIZER_IMAGE: "registry.k8s.io/sig-storage/csi-resizer:v1.7.0"
 		// ROOK_CSI_PROVISIONER_IMAGE: "registry.k8s.io/sig-storage/csi-provisioner:v3.4.0"

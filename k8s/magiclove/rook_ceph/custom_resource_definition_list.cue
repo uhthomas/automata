@@ -775,6 +775,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 											format: "int32"
 											type:   "integer"
 										}
+										keyType: {
+											description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+											maxLength: 7
+											minLength: 3
+											type:      "string"
+										}
 									}
 									type: "object"
 								}
@@ -1148,7 +1157,6 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 													BucketNotificationSpec represent the event type of the bucket notification
 													See: https://docs.ceph.com/en/latest/radosgw/s3-notification-compatibility/#event-types
 													"""
-									enum: ["s3:ObjectCreated:*", "s3:ObjectCreated:Put", "s3:ObjectCreated:Post", "s3:ObjectCreated:Copy", "s3:ObjectCreated:CompleteMultipartUpload", "s3:ObjectRemoved:*", "s3:ObjectRemoved:Delete", "s3:ObjectRemoved:DeleteMarkerCreated", "s3:ObjectLifecycle:Expiration:Current", "s3:ObjectLifecycle:Expiration:NonCurrent", "s3:ObjectLifecycle:Expiration:DeleteMarker", "s3:ObjectLifecycle:Expiration:AbortMultipartUpload", "s3:ObjectLifecycle:Transition:Current", "s3:ObjectLifecycle:Transition:NonCurrent", "s3:LifecycleExpiration:*", "s3:LifecycleExpiration:Delete", "s3:LifecycleExpiration:DeleteMarkerCreated", "s3:LifecycleTransition", "s3:ObjectSynced:*", "s3:ObjectSynced:Create", "s3:ObjectSynced:Delete", "s3:ObjectSynced:DeletionMarkerCreated", "s3:Replication:*", "s3:Replication:Create", "s3:Replication:Delete", "s3:Replication:DeletionMarkerCreated", "s3:ObjectRestore:*", "s3:ObjectRestore:Post", "s3:ObjectRestore:Completed", "s3:ObjectRestore:Delete"]
 									type: "string"
 								}
 								type: "array"
@@ -1633,7 +1641,7 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																intended use case). If this is set to less than or equal to the current key generation, keys
 																are not rotated.
 																"""
-											format:  "int32"
+											format:  "int64"
 											maximum: 4294967295
 											minimum: 0
 											type:    "integer"
@@ -1650,8 +1658,26 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 											enum: ["", "Disabled", "KeyGeneration"]
 											type: "string"
 										}
+										keyType: {
+											description: """
+																KeyType specifies the desired CephX key cipher type.
+																If unspecified, Ceph's default will be used.
+																If KeyRotationPolicy is Disabled or unspecified (default), modifying this value will never
+																initiate key rotation.
+																If KeyRotationPolicy is set to an enabled value (any other value), modifying this may
+																initiate key rotation.
+																"""
+											enum: ["aes", "aes256k"]
+											maxLength: 7
+											minLength: 3
+											type:      "string"
+										}
 									}
 									type: "object"
+									"x-kubernetes-validations": [{
+										message: "keyGeneration cannot be removed once set"
+										rule:    "!has(oldSelf.keyGeneration) || has(self.keyGeneration)"
+									}]
 								}
 								type: "object"
 							}
@@ -1687,6 +1713,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 														"""
 										format: "int32"
 										type:   "integer"
+									}
+									keyType: {
+										description: """
+														KeyType identifies the CephX key type for the current generation's keys, if known.
+														If unknown, the value will be empty.
+														"""
+										maxLength: 7
+										minLength: 3
+										type:      "string"
 									}
 								}
 								type: "object"
@@ -2068,7 +2103,7 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 									pgHealthyRegex: {
 										description: """
 														PgHealthyRegex is the regular expression that is used to determine which PG states should be considered healthy.
-														The default is `^(active\\+clean|active\\+clean\\+scrubbing|active\\+clean\\+scrubbing\\+deep)$`
+														The default is `^active(\\+(clean|deep|scrubbing|snaptrim|snaptrim_wait))+$`
 														"""
 										type: "string"
 									}
@@ -2328,6 +2363,26 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 										}
 										description: "LivenessProbe allows changing the livenessProbe configuration for a given daemon"
 										type:        "object"
+									}
+									muteHealthWarning: {
+										additionalProperties: {
+											description: "MuteHealthWarningSpec configures muting of a Ceph health warning."
+											properties: policy: {
+												description: "Policy controls whether to mute or unmute a Ceph health warning."
+												enum: ["mute", "unmute"]
+												type: "string"
+											}
+											required: ["policy"]
+											type: "object"
+										}
+										description:   "MuteHealthWarning configures muting of Ceph health warnings."
+										maxProperties: 10
+										minProperties: 0
+										type:          "object"
+										"x-kubernetes-validations": [{
+											message: "keys must be valid Ceph health check codes"
+											rule:    "self.all(k, k.matches('^[A-Z]+(_[A-Z]+)+$'))"
+										}]
 									}
 									startupProbe: {
 										additionalProperties: {
@@ -4476,6 +4531,29 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 									cephx: {
 										description: "CephX configures CephX key settings. More: https://docs.ceph.com/en/latest/dev/cephx/"
 										properties: {
+											allowedCiphers: {
+												description: """
+																AllowedCiphers is an advanced configuration that can disrupt cluster availability!
+																Review Rook documentation carefully before setting this in a production cluster!
+
+																AllowedCiphers sets the Ceph config `auth_allowed_ciphers` to the list given.
+																If the list is empty, Rook will enable support for all ciphers.
+																"""
+												items: {
+													description: """
+																	A CephX key type represents a cipher type for CephX keys.
+																	Supported values: aes, aes256k.
+																	"""
+													enum: ["aes", "aes256k"]
+													maxLength: 7
+													minLength: 3
+													type:      "string"
+												}
+												maxItems:                 2
+												minItems:                 1
+												type:                     "array"
+												"x-kubernetes-list-type": "set"
+											}
 											csi: {
 												description: """
 																CSI configures CephX key rotation settings for the Ceph-CSI daemons in the current Kubernetes cluster.
@@ -4505,7 +4583,7 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																		intended use case). If this is set to less than or equal to the current key generation, keys
 																		are not rotated.
 																		"""
-														format:  "int32"
+														format:  "int64"
 														maximum: 4294967295
 														minimum: 0
 														type:    "integer"
@@ -4522,8 +4600,26 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 														enum: ["", "Disabled", "KeyGeneration"]
 														type: "string"
 													}
+													keyType: {
+														description: """
+																		KeyType specifies the desired CephX key cipher type.
+																		If unspecified, Ceph's default will be used.
+																		If KeyRotationPolicy is Disabled or unspecified (default), modifying this value will never
+																		initiate key rotation.
+																		If KeyRotationPolicy is set to an enabled value (any other value), modifying this may
+																		initiate key rotation.
+																		"""
+														enum: ["aes", "aes256k"]
+														maxLength: 7
+														minLength: 3
+														type:      "string"
+													}
 												}
 												type: "object"
+												"x-kubernetes-validations": [{
+													message: "keyGeneration cannot be removed once set"
+													rule:    "!has(oldSelf.keyGeneration) || has(self.keyGeneration)"
+												}]
 											}
 											daemon: {
 												description: """
@@ -4540,7 +4636,7 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																		intended use case). If this is set to less than or equal to the current key generation, keys
 																		are not rotated.
 																		"""
-														format:  "int32"
+														format:  "int64"
 														maximum: 4294967295
 														minimum: 0
 														type:    "integer"
@@ -4557,8 +4653,26 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 														enum: ["", "Disabled", "KeyGeneration"]
 														type: "string"
 													}
+													keyType: {
+														description: """
+																		KeyType specifies the desired CephX key cipher type.
+																		If unspecified, Ceph's default will be used.
+																		If KeyRotationPolicy is Disabled or unspecified (default), modifying this value will never
+																		initiate key rotation.
+																		If KeyRotationPolicy is set to an enabled value (any other value), modifying this may
+																		initiate key rotation.
+																		"""
+														enum: ["aes", "aes256k"]
+														maxLength: 7
+														minLength: 3
+														type:      "string"
+													}
 												}
 												type: "object"
+												"x-kubernetes-validations": [{
+													message: "keyGeneration cannot be removed once set"
+													rule:    "!has(oldSelf.keyGeneration) || has(self.keyGeneration)"
+												}]
 											}
 											rbdMirrorPeer: {
 												description: """
@@ -4577,7 +4691,7 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																		intended use case). If this is set to less than or equal to the current key generation, keys
 																		are not rotated.
 																		"""
-														format:  "int32"
+														format:  "int64"
 														maximum: 4294967295
 														minimum: 0
 														type:    "integer"
@@ -4594,8 +4708,26 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 														enum: ["", "Disabled", "KeyGeneration"]
 														type: "string"
 													}
+													keyType: {
+														description: """
+																		KeyType specifies the desired CephX key cipher type.
+																		If unspecified, Ceph's default will be used.
+																		If KeyRotationPolicy is Disabled or unspecified (default), modifying this value will never
+																		initiate key rotation.
+																		If KeyRotationPolicy is set to an enabled value (any other value), modifying this may
+																		initiate key rotation.
+																		"""
+														enum: ["aes", "aes256k"]
+														maxLength: 7
+														minLength: 3
+														type:      "string"
+													}
 												}
 												type: "object"
+												"x-kubernetes-validations": [{
+													message: "keyGeneration cannot be removed once set"
+													rule:    "!has(oldSelf.keyGeneration) || has(self.keyGeneration)"
+												}]
 											}
 										}
 										type: "object"
@@ -7051,6 +7183,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 												format: "int32"
 												type:   "integer"
 											}
+											keyType: {
+												description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+												maxLength: 7
+												minLength: 3
+												type:      "string"
+											}
 										}
 										type: "object"
 									}
@@ -7078,6 +7219,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																"""
 												format: "int32"
 												type:   "integer"
+											}
+											keyType: {
+												description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+												maxLength: 7
+												minLength: 3
+												type:      "string"
 											}
 										}
 										type: "object"
@@ -7107,6 +7257,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 												format: "int32"
 												type:   "integer"
 											}
+											keyType: {
+												description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+												maxLength: 7
+												minLength: 3
+												type:      "string"
+											}
 										}
 										type: "object"
 									}
@@ -7134,6 +7293,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																"""
 												format: "int32"
 												type:   "integer"
+											}
+											keyType: {
+												description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+												maxLength: 7
+												minLength: 3
+												type:      "string"
 											}
 											priorKeyCount: {
 												description: "PriorKeyCount reports the number of prior-generation CephX keys that remain active for the related component"
@@ -7167,6 +7335,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 												format: "int32"
 												type:   "integer"
 											}
+											keyType: {
+												description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+												maxLength: 7
+												minLength: 3
+												type:      "string"
+											}
 										}
 										type: "object"
 									}
@@ -7194,6 +7371,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																"""
 												format: "int32"
 												type:   "integer"
+											}
+											keyType: {
+												description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+												maxLength: 7
+												minLength: 3
+												type:      "string"
 											}
 										}
 										type: "object"
@@ -7223,6 +7409,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 												format: "int32"
 												type:   "integer"
 											}
+											keyType: {
+												description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+												maxLength: 7
+												minLength: 3
+												type:      "string"
+											}
 										}
 										type: "object"
 									}
@@ -7250,6 +7445,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																"""
 												format: "int32"
 												type:   "integer"
+											}
+											keyType: {
+												description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+												maxLength: 7
+												minLength: 3
+												type:      "string"
 											}
 										}
 										type: "object"
@@ -8740,6 +8944,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																"""
 											format: "int32"
 											type:   "integer"
+										}
+										keyType: {
+											description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+											maxLength: 7
+											minLength: 3
+											type:      "string"
 										}
 									}
 									type: "object"
@@ -10475,6 +10688,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 											format: "int32"
 											type:   "integer"
 										}
+										keyType: {
+											description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+											maxLength: 7
+											minLength: 3
+											type:      "string"
+										}
 									}
 									type: "object"
 								}
@@ -10792,6 +11014,19 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 								type:      "string"
 								"x-kubernetes-validations": [{
 									message: "ClusterID is immutable"
+									rule:    "self == oldSelf"
+								}]
+							}
+							csiMetadataRadosNamespace: {
+								description: """
+												The RADOS namespace ceph-csi uses for additional metadata it stores in the metadata pool of the CephFS.
+												If not specified the default of the ceph-csi driver is used.
+												"""
+								maxLength: 1024
+								minLength: 1
+								type:      "string"
+								"x-kubernetes-validations": [{
+									message: "CSIMetadataRadosNamespace is immutable"
 									rule:    "self == oldSelf"
 								}]
 							}
@@ -13184,6 +13419,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 											format: "int32"
 											type:   "integer"
 										}
+										keyType: {
+											description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+											maxLength: 7
+											minLength: 3
+											type:      "string"
+										}
 									}
 									type: "object"
 								}
@@ -14211,6 +14455,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																"""
 											format: "int32"
 											type:   "integer"
+										}
+										keyType: {
+											description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+											maxLength: 7
+											minLength: 3
+											type:      "string"
 										}
 									}
 									type: "object"
@@ -15899,14 +16152,21 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 									service: {
 										description: "The configuration related to add/set on each rgw service."
 										nullable:    true
-										properties: annotations: {
-											additionalProperties: type: "string"
-											description: """
+										properties: {
+											annotations: {
+												additionalProperties: type: "string"
+												description: """
 																The annotations-related configuration to add/set on each rgw service.
 																nullable
 																optional
 																"""
-											type: "object"
+												type: "object"
+											}
+											labels: {
+												additionalProperties: type: "string"
+												description: "The labels-related configuration to add/set on each rgw service."
+												type:        "object"
+											}
 										}
 										type: "object"
 									}
@@ -16871,6 +17131,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																"""
 											format: "int32"
 											type:   "integer"
+										}
+										keyType: {
+											description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+											maxLength: 7
+											minLength: 3
+											type:      "string"
 										}
 									}
 									type: "object"
@@ -18808,6 +19077,15 @@ import apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
 																"""
 											format: "int32"
 											type:   "integer"
+										}
+										keyType: {
+											description: """
+																KeyType identifies the CephX key type for the current generation's keys, if known.
+																If unknown, the value will be empty.
+																"""
+											maxLength: 7
+											minLength: 3
+											type:      "string"
 										}
 									}
 									type: "object"
