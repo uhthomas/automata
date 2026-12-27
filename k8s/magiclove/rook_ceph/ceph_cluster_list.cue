@@ -209,6 +209,13 @@ import (
 			osdMaintenanceTimeout: 30
 		}
 		healthCheck: {
+			// Set these policies to "unmute" after migrating CSI and the RBD
+			// mirror peer to AES256K and disabling legacy AES authentication.
+			muteHealthWarning: {
+				AUTH_INSECURE_CLIENT_KEY_TYPE: policy: "mute"
+				AUTH_INSECURE_KEYS_ALLOWED: policy:    "mute"
+				AUTH_INSECURE_KEYS_CREATABLE: policy:  "mute"
+			}
 			daemonHealth: {
 				mon: {
 					disabled: false
