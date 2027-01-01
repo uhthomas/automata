@@ -1,6 +1,6 @@
 # Depot
 
-Personal SMB storage in the `depot` namespace: 1 TiB of ext4 on erasure-coded
+Personal SMB storage in the `depot` namespace: 2 TiB of ext4 on erasure-coded
 RBD (`rook-ceph-nvme-ec`). The volume supports expansion and is retained when
 its PVC is deleted.
 
