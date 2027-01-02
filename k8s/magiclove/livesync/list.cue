@@ -12,12 +12,12 @@ import (
 #Namespace: "livesync"
 
 // renovate: datasource=docker depName=couchdb
-#Version: "3.5.3"
+#Version: "3.5.4"
 
 _image: tools.#Image & {
 	name:   "couchdb"
-	tag:    "3.5.3"
-	digest: "sha256:907eab5b7e55ab7cfd241d39b90b2a335ea40bef82acee5a37388c08bf201dda"
+	tag:    "3.5.4"
+	digest: "sha256:5f8a06dd9abc87a90bebd86aee882d402314d68ebc3149b916f82677d63ade8e"
 }
 
 _image: tag: #Version
