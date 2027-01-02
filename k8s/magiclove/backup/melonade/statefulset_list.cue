@@ -28,7 +28,7 @@ import (
 				}]
 				containers: [{
 					name:  "syncthing"
-					image: "syncthing/syncthing:edge@sha256:a200af1e5b2aee7c184c848c3af179d6fedca55e899c15a9c2851c35501f1943"
+					image: "syncthing/syncthing:edge@sha256:458de027b9abe65aba807c023610fb28cc2550d8a0821c40f2f4e2d13376ce9c"
 					ports: [{
 						name:          "http"
 						containerPort: 8384
